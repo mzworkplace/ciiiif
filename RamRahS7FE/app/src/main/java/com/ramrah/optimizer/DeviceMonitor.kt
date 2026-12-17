@@ -88,18 +88,20 @@ class DeviceMonitor(private val context: Context) {
 
     private data class CpuTimes(val idle: Long, val total: Long)
 
-    private fun readCpuTimes(): CpuTimes? = try {
-        val firstLine = File("/proc/stat").bufferedReader().use { it.readLine() }
-        if (!firstLine.startsWith("cpu ")) return null
-        val values = firstLine.trim().split(Regex("\\s+"))
-            .drop(1).mapNotNull { it.toLongOrNull() }
-        if (values.size < 4) return null
-        // user, nice, system, idle, iowait, irq, softirq, steal, ...
-        val idle = values[3] + values.getOrElse(4) { 0L }
-        CpuTimes(idle = idle, total = values.sum())
-    } catch (_: Exception) {
-        // Some vendors restrict procfs. The UI will say unavailable instead of inventing data.
-        null
+    private fun readCpuTimes(): CpuTimes? {
+        return try {
+            val firstLine = File("/proc/stat").bufferedReader().use { it.readLine() }
+            if (!firstLine.startsWith("cpu ")) return null
+            val values = firstLine.trim().split(Regex("\\s+"))
+                .drop(1).mapNotNull { it.toLongOrNull() }
+            if (values.size < 4) return null
+            // user, nice, system, idle, iowait, irq, softirq, steal, ...
+            val idle = values[3] + values.getOrElse(4) { 0L }
+            CpuTimes(idle = idle, total = values.sum())
+        } catch (_: Exception) {
+            // Some vendors restrict procfs. The UI will say unavailable instead of inventing data.
+            null
+        }
     }
 
     private fun cpuUsageBetween(before: CpuTimes, now: CpuTimes): Float? {
