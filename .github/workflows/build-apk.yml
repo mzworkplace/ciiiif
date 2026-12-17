@@ -23,11 +23,30 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Initialize build log
+        run: |
+          mkdir -p RamRahS7FE
+          : > RamRahS7FE/build-log.txt
 
       - name: Install Android SDK 35 components
-        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+        working-directory: RamRahS7FE
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "Android SDK root: $SDK" | tee -a build-log.txt
+          if command -v sdkmanager >/dev/null 2>&1; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          else
+            SDKMANAGER="$(find "$SDK/cmdline-tools" -type f -path '*/bin/sdkmanager' -print -quit 2>/dev/null || true)"
+          fi
+          if [[ -z "$SDKMANAGER" || ! -x "$SDKMANAGER" ]]; then
+            echo "ERROR: sdkmanager not found under $SDK" | tee -a build-log.txt
+            exit 1
+          fi
+          echo "sdkmanager: $SDKMANAGER" | tee -a build-log.txt
+          "$SDKMANAGER" --licenses < <(yes) 2>&1 | tee -a build-log.txt
+          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0" 2>&1 | tee -a build-log.txt
 
       - name: Install Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
