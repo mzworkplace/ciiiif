@@ -1,0 +1,11 @@
+{
+  "appName": "RAMRAH",
+  "packageName": "com.ramrah.optimizer",
+  "intervalSeconds": 15,
+  "autoStart": true,
+  "autoMaintenance": true,
+  "platform": "native-android-kotlin-compose",
+  "compileSdk": 35,
+  "minSdk": 26,
+  "rootRequired": false
+}

@@ -1,0 +1,78 @@
+name: Build real Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - 'arena/**'
+
+permissions:
+  contents: read
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 35 components
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Assemble debug APK
+        working-directory: RamRahS7FE
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --version 2>&1 | tee -a build-log.txt
+          java -version 2>&1 | tee -a build-log.txt
+          gradle :app:assembleDebug --stacktrace 2>&1 | tee -a build-log.txt
+
+      - name: Validate APK package and SDK metadata
+        working-directory: RamRahS7FE
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          file "$APK" | tee -a build-log.txt
+          unzip -t "$APK" | tee -a build-log.txt
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$SDK"
+          AAPT="$SDK/build-tools/35.0.0/aapt"
+          test -x "$AAPT"
+          BADGING=$("$AAPT" dump badging "$APK")
+          printf '%s\n' "$BADGING" | grep -E "^(package:|sdkVersion:|targetSdkVersion:)" | tee -a build-log.txt
+          grep -Eq "^package:.*name='com\\.ramrah\\.optimizer'.*versionName='1\\.0\\.0-debug'" <<< "$BADGING"
+          grep -Fq "sdkVersion:'26'" <<< "$BADGING"
+          grep -Fq "targetSdkVersion:'35'" <<< "$BADGING"
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: RamRah-debug-apk
+          path: RamRahS7FE/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Upload final build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RamRah-build-log
+          path: RamRahS7FE/build-log.txt
+          if-no-files-found: warn
