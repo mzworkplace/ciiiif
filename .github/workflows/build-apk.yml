@@ -154,16 +154,6 @@ jobs:
             done
           fi
 
-      - name: Persist Gradle log for local diagnosis (temporary)
-        if: failure()
-        run: |
-          cp "$RUNNER_TEMP/gradle-build.log" .ci-gradle-build.log
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .ci-gradle-build.log
-          git commit -m "ci: temporary Gradle diagnostic log"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
-
       - name: Upload Gradle build log
         if: always()
         uses: actions/upload-artifact@v4
