@@ -44,13 +44,20 @@ jobs:
           path: ~/go/pkg/mod
           key: go-mod-singbox-${{ env.SING_BOX_VERSION }}
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android platform, build-tools and NDK r28
+      - name: Install Android platform and build-tools on runner SDK
+        shell: bash
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;35.0.0"
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          if command -v sdkmanager >/dev/null 2>&1; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          else
+            SDKMANAGER="$(find "$SDK/cmdline-tools" -type f -path '*/bin/sdkmanager' -print -quit 2>/dev/null || true)"
+          fi
+          test -n "$SDKMANAGER" && test -x "$SDKMANAGER"
+          "$SDKMANAGER" --licenses < <(yes) > /dev/null || true
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;35.0.0"
 
       - name: Setup Android NDK r28
         id: setup-ndk
