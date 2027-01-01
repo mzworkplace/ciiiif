@@ -141,7 +141,7 @@ jobs:
         shell: bash
         run: |
           if [[ -f "$RUNNER_TEMP/gradle-build.log" ]]; then
-            tail -n 180 "$RUNNER_TEMP/gradle-build.log" | while IFS= read -r line; do
+            grep -v -E '^[[:space:]]+at |^[[:space:]]+\.\.\. [0-9]+ more$' "$RUNNER_TEMP/gradle-build.log" | tail -n 180 | while IFS= read -r line; do
               printf '::error::%s\n' "$line"
             done
           fi
