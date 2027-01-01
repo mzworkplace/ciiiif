@@ -1,0 +1,59 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; font-family: "Noto Sans", Tahoma, Roboto, sans-serif; background: #0f172a; }
+#map { position: absolute; inset: 0; z-index: 1; }
+
+.topbar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 500;
+  padding: 10px 12px; background: linear-gradient(180deg, rgba(15,23,42,.92), rgba(15,23,42,0));
+  display: flex; flex-direction: column; gap: 8px;
+}
+.searchrow { display: flex; gap: 8px; align-items: center; direction: rtl; }
+.searchbox {
+  flex: 1; display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 14px;
+  padding: 0 12px; height: 46px; box-shadow: 0 4px 16px rgba(0,0,0,.25);
+}
+.searchbox input {
+  flex: 1; border: 0; outline: 0; font-size: 15px; color: #0f172a; background: transparent; direction: rtl;
+}
+.iconbtn {
+  width: 46px; height: 46px; border: 0; border-radius: 14px; background: #1e293b; color: #fff;
+  font-size: 20px; box-shadow: 0 4px 16px rgba(0,0,0,.25); cursor: pointer;
+}
+.iconbtn.active { background: #16a34a; }
+.iconbtn.off { background: #dc2626; }
+#suggest {
+  background: #fff; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.25);
+  max-height: 200px; overflow: auto; display: none; direction: rtl;
+}
+#suggest div { padding: 10px 14px; font-size: 13px; color: #0f172a; border-bottom: 1px solid #e2e8f0; cursor: pointer; }
+#suggest div:last-child { border-bottom: 0; }
+
+.vpnbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; direction: rtl;
+  background: rgba(15,23,42,.85); border-radius: 12px; padding: 6px 12px; color: #e2e8f0; font-size: 12px;
+}
+#vpnDot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; margin-left: 6px; }
+#vpnDot.on { background: #22c55e; }
+
+.sheet {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 500;
+  background: #0f172a; color: #f8fafc; border-radius: 22px 22px 0 0;
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 30px rgba(0,0,0,.35); direction: rtl;
+}
+.sheetrow { display: flex; gap: 10px; align-items: stretch; }
+.primary {
+  flex: 1; border: 0; border-radius: 14px; height: 52px; font-size: 16px; font-weight: 700;
+  background: #2563eb; color: #fff; cursor: pointer;
+}
+.primary.go { background: #16a34a; }
+.secondary {
+  border: 0; border-radius: 14px; height: 52px; padding: 0 16px; font-size: 14px; font-weight: 600;
+  background: #334155; color: #fff; cursor: pointer;
+}
+#info { margin-top: 10px; font-size: 13px; color: #cbd5e1; line-height: 1.6; min-height: 20px; }
+#steps { margin-top: 8px; max-height: 130px; overflow: auto; font-size: 12px; color: #94a3b8; }
+#steps div { padding: 4px 0; border-bottom: 1px solid #1e293b; }
+
+.leaflet-control-attribution { font-size: 9px !important; direction: ltr !important; }
+.leaflet-container { background: #1e293b; }

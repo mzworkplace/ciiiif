@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">آزاد نقشه</string>
+    <string name="channel_name">اتصال VPN</string>
+    <string name="notification_title">آزاد نقشه · VPN فعال</string>
+    <string name="notification_body">برای توقف اتصال، برنامه را باز کنید</string>
+    <string name="vpn_prepare">برای فعال کردن VPN، مجوز اندروید را تأیید کنید</string>
+    <string name="vpn_started">VPN متصل شد</string>
+    <string name="vpn_stopped">VPN قطع شد</string>
+    <string name="vpn_error">خطا در راه‌اندازی VPN: %1$s</string>
+    <string name="config_saved">پیکربندی ذخیره شد</string>
+    <string name="config_empty">ابتدا یک کانفیگ وارد کنید یا WARP را فعال نمایید</string>
+</resources>

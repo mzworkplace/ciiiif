@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>آزاد نقشه</title>
+  <link rel="stylesheet" href="leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="map"></div>
+
+  <div class="topbar">
+    <div class="searchrow">
+      <div class="searchbox">
+        <input id="q" type="search" placeholder="جستجوی مقصد (مثلاً تهران، میدان آزادی)" autocomplete="off" />
+      </div>
+      <button class="iconbtn" id="btnLoc" title="موقعیت من">◎</button>
+      <button class="iconbtn" id="btnCfg" title="تنظیمات VPN">⚙</button>
+    </div>
+    <div id="suggest"></div>
+    <div class="vpnbar">
+      <span><span id="vpnDot"></span><span id="vpnText">VPN خاموش</span></span>
+      <span id="engineText">بدون کانفیگ</span>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="sheetrow">
+      <button class="primary" id="btnGo">شروع مسیریابی</button>
+      <button class="secondary" id="btnVpn">روشن کردن VPN</button>
+    </div>
+    <div id="info">برای استفاده از نقشه بدون فیلتر، ابتدا VPN را روشن کنید.</div>
+    <div id="steps"></div>
+  </div>
+
+  <script src="leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

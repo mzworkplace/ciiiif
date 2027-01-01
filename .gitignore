@@ -1,3 +1,8 @@
 node_modules/
 .wrangler/
 dist/
+android/.gradle/
+android/app/build/
+android/app/libs/
+android/local.properties
+*.apk
