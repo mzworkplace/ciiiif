@@ -79,12 +79,22 @@ jobs:
           git clone --depth 1 --branch "$SING_BOX_VERSION" \
             https://github.com/SagerNet/sing-box.git "$RUNNER_TEMP/sing-box"
 
+      - name: Restore cached libbox.aar
+        uses: actions/cache@v4
+        with:
+          path: android/app/libs/libbox.aar
+          key: azadmap-libbox-${{ env.SING_BOX_VERSION }}-r28
+
       - name: Build libbox.aar for arm64-v8a and armeabi-v7a
         working-directory: ${{ runner.temp }}/sing-box
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
           GOTOOLCHAIN: local
         run: |
+          if [[ -s "$GITHUB_WORKSPACE/android/app/libs/libbox.aar" ]]; then
+            echo "Using cached libbox.aar"
+            exit 0
+          fi
           for arch in arm64 arm; do
             make lib_android \
               TARGET="android/$arch" \
@@ -121,7 +131,28 @@ jobs:
 
       - name: Assemble release APK
         working-directory: android
-        run: gradle --no-daemon assembleRelease --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle --no-daemon assembleRelease --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+
+      - name: Show Gradle errors as annotations
+        if: failure()
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/gradle-build.log" ]]; then
+            tail -n 180 "$RUNNER_TEMP/gradle-build.log" | while IFS= read -r line; do
+              printf '::error::%s\n' "$line"
+            done
+          fi
+
+      - name: Upload Gradle build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: azadmap-gradle-log
+          path: ${{ runner.temp }}/gradle-build.log
+          if-no-files-found: warn
 
       - name: Rename APK and print SHA-256
         run: |
