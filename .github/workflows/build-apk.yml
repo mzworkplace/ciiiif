@@ -108,6 +108,14 @@ jobs:
             "$RUNNER_TEMP/libbox-dist"/*/libbox.aar
           ls -lh "$GITHUB_WORKSPACE/android/app/libs/libbox.aar"
 
+      - name: Upload libbox artifact for reproducible app builds
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: azadmap-libbox
+          path: android/app/libs/libbox.aar
+          if-no-files-found: warn
+
       - name: Install Gradle ${{ env.GRADLE_VERSION }}
         run: |
           curl -fsSL --retry 3 \
@@ -141,7 +149,7 @@ jobs:
         shell: bash
         run: |
           if [[ -f "$RUNNER_TEMP/gradle-build.log" ]]; then
-            grep -n -i -E -B 6 -A 12 '(^e: |error:|exception|failed|could not|cannot|unresolved|compilation|what went wrong|caused by)' "$RUNNER_TEMP/gradle-build.log" | head -n 180 | while IFS= read -r line; do
+            cat "$RUNNER_TEMP/gradle-build.log" | while IFS= read -r line; do
               printf '::error::%s\n' "$line"
             done
           fi
